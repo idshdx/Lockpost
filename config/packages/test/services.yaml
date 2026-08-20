@@ -1,9 +1,11 @@
-services:
-    # Replace the real HTTP client with a mock in tests so PgpKeyService
-    # never makes real network requests to key servers.
-    # The mock returns a valid-looking PGP public key block for any request.
-    App\Tests\Mock\MockHttpClient:
-        public: true
+# Test-only service overrides.
+# Loaded in addition to config/services.yaml when APP_ENV=test.
+# Replaces PgpKeyService with a test double that returns a precomputed key.
 
-    Symfony\Contracts\HttpClient\HttpClientInterface:
-        alias: App\Tests\Mock\MockHttpClient
+services:
+    App\Service\PgpKeyService:
+        class: App\Service\PgpKeyServiceTest
+        autowire: false
+        autoconfigure: false
+        arguments:
+            $testKeyPath: "%kernel.project_dir%/config/pgp/test@example.com.pub"

@@ -57,7 +57,7 @@ Paste the signed message and the server's public key into the Verify page to con
 - No message storage — fully stateless, zero persistence
 - No tracking or cookies
 - Client-side encryption only (OpenPGP.js)
-- Stateless tokens using AES-256-CBC + HMAC-SHA256 (configurable TTL, default 7 days)
+- Stateless tokens using v2 Sodium XChaCha20-Poly1305 AEAD (libsodium), HKDF-derived key; legacy v1 (AES-256-CBC + HMAC) tokens still validate until expiry (configurable TTL, default 7 days)
 - Server signs outgoing messages with its own PGP key
 
 ---
@@ -214,7 +214,7 @@ docker compose down
 
 | Service | Responsibility |
 |---|---|
-| `TokenLinkService` | Generates and validates time-limited encrypted tokens (AES-256-CBC + HMAC-SHA256) |
+| `TokenLinkService` | Generates and validates time-limited encrypted tokens (v2 Sodium XChaCha20-Poly1305 AEAD; legacy v1 AES-256-CBC + HMAC still validated) |
 | `PgpKeyService` | Looks up public keys from key servers (keys.openpgp.org, keyserver.ubuntu.com, pgp.mit.edu) |
 | `PgpSigningService` | Signs outgoing messages and verifies signatures using the server's GnuPG key |
 

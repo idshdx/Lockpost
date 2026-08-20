@@ -1,0 +1,11 @@
+# Test-only service overrides.
+# Loaded in addition to config/services.yaml when APP_ENV=test.
+# Replaces PgpKeyService with a test double that returns a precomputed key.
+
+services:
+    App\Service\PgpKeyService:
+        class: App\Service\PgpKeyServiceTest
+        autowire: false
+        autoconfigure: false
+        arguments:
+            $testKeyPath: '%kernel.project_dir%/config/pgp/test@example.com.pub'

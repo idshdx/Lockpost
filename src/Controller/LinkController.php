@@ -53,7 +53,7 @@ class LinkController extends AbstractController
                 if ($result !== null) {
                     return $result;
                 }
-            } catch (Exception $e) {
+            } catch (\Exception $e) {
                 return $this->redirectToRoute('app_home');
             }
         }

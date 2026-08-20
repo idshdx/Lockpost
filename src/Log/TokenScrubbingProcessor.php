@@ -2,8 +2,8 @@
 
 namespace App\Log;
 
-use Monolog\\LogRecord;
-use Monolog\\Processor\\ProcessorInterface;
+use Monolog\LogRecord;
+use Monolog\Processor\ProcessorInterface;
 
 /**
  * Scrubs PGP token strings from log messages and context.
@@ -53,7 +53,7 @@ class TokenScrubbingProcessor implements ProcessorInterface
     {
         // Redact /submit/{token} URL paths.
         $message = preg_replace(
-            '#/submit/([A-Za-z0-9_\\-]{16,})#',
+            '#/submit/([A-Za-z0-9_\-]{16,})#',
             '/submit/[REDACTED]',
             $message
         );
@@ -61,14 +61,14 @@ class TokenScrubbingProcessor implements ProcessorInterface
         // Redact any remaining long alphanumeric strings that look like tokens.
         // A token is at least 16 chars of base64url charset.
         $message = preg_replace(
-            '#(?<![A-Za-z0-9_\\-])[A-Za-z0-9_\\-]{16,}(?![A-Za-z0-9_\\-])#',
+            '#(?<![A-Za-z0-9_\-])[A-Za-z0-9_\-]{16,}(?![A-Za-z0-9_\-])#',
             '[REDACTED]',
             $message
         );
 
         // Redact email addresses in log output.
         $message = preg_replace(
-            '/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/',
+            '/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/',
             '[EMAIL_REDACTED]',
             $message
         );

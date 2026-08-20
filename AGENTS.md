@@ -1,62 +1,60 @@
 # AGENTS.md — Lockpost (sym-pgp-ony)
 
-## Project
-Lockpost: shareable-link PGP messaging. Client-side encryption in the browser, server-side signing + email delivery, no message persistence.
+<!-- bmad:context -->
+<!-- Verified 2026-08-18 against 077fa82. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
-## Stack
-- PHP 8.3, Symfony 7.1
-- OpenPGP.js (browser), GnuPG/PECL gnupg (server)
-- NGINX + PHP-FPM, MailHog locally
-- Docker + Docker Compose
-- PHPUnit 9.5
+## lockpost
 
-## Non-goals for agents
-- Do not change crypto behavior silently.
-- Do not touch key material, `config/pgp`, or passphrase handling unless explicitly asked.
-- Do not introduce tracking, cookies, storage, or outbound telemetry.
-- Do not run external installers or curl random scripts.
+Shareable-link PGP messaging. PHP 8.4, Symfony 7.4, OpenPGP.js (browser), GnuPG/PECL gnupg (server). NGINX + PHP-FPM, MailHog locally. Docker + Docker Compose. PHPUnit 11. No message persistence. Planning and deeper docs live in `docs/`.
 
-## Required commands
-```bash
-# start
-docker compose up --build -d
-# install deps (platform-check disabled in composer.json — no flags needed)
-docker compose exec php composer install --no-scripts
-# install frontend assets (Stimulus + OpenPGP.js via importmap)
-docker compose exec php php bin/console importmap:require @hotwired/stimulus openpgp
-docker compose exec php php bin/console importmap:install
-# generate server PGP keys (once)
-docker compose exec php bash /var/www/app/scripts/init-pgp.sh --with-passphrase your-secure-passphrase
-# fix key permissions
-docker compose exec php bash -c "chown -R www-data:www-data /var/www/app/var/ /var/www/app/config/pgp/"
-# smoke test
-docker compose exec php php bin/phpunit tests/BootstrapTest.php --no-coverage
-# full suite
-docker compose exec php php bin/phpunit --no-coverage
-# clear cache
-docker compose exec php php bin/console cache:clear
-```
+## Policy
 
-## Windows notes
-- Use git-bash / MSYS2 shell for convenience, but pass native paths to native tools when needed.
-- App: `http://localhost:8080` (port 8080 by default; change to 80 in docker-compose.yml if port 80 is free).
-- MailHog UI: `http://localhost:8025`.
-- Key files live under `config/pgp/` and are gitignored.
-- Use `docker compose exec php bash -c "..."` wrapper for paths to avoid Windows path mangling.
+- Never change crypto behavior silently.
+- Never touch key material, `config/pgp`, or passphrase handling unless explicitly asked.
+- Never introduce tracking, cookies, storage, or outbound telemetry.
+- Never run external installers or curl random scripts.
 
-## Quality bar
-- Keep controllers thin; services own crypto, tokens, and HTTP clients.
-- Add/adjust tests for behavior changes in `tests/Service` and `tests/Controller`.
-- Validate email format and token constraints server-side even if the browser also checks.
-- Do not expose raw GPG/system errors to the client; map to generic user-facing messages.
+## Where things are
 
-## Known risks to preserve
-- Server private key must remain passphrase-protected outside local dev.
-- No message storage; do not add persistence without explicit product decision.
-- Rate limiting and abuse prevention matter for `/message/submit`.
-- Key-server lookups can fail; handle gracefully.
+- Entry point: `public/index.php`
+- Controllers: `src/Controller/` — thin, delegate to services
+- Services: `src/Service/` — own crypto, tokens, HTTP clients
+- PGP config: `config/pgp/` (gitignored) — key material
+- Tests: `tests/` — PHPUnit 11, service and controller tests
+- Templates: `templates/` — Twig templates
+- Docker: `docker/` — nginx and PHP configurations
+- Scripts: `scripts/` — PGP setup and initialization
 
-## Deliverables
-- Code changes with focused diffs.
-- Updated tests for new/changed behavior.
-- Brief notes on what changed and why.
+## Running and verifying
+
+- Run app: `docker compose up --build -d` — starts nginx (port 8080), php, mailhog (port 8025)
+- Install deps: `docker compose exec php composer install --no-scripts`
+- Frontend assets: `docker compose exec php php bin/console importmap:require @hotwired/stimulus openpgp && docker compose exec php php bin/console importmap:install`
+- Generate PGP keys: `docker compose exec php bash /var/www/app/scripts/init-pgp.sh --with-passphrase your-secure-passphrase`
+- Fix permissions: `docker compose exec php bash -c "chown -R www-data:www-data /var/www/app/var/ /var/www/app/config/pgp/"`
+- Smoke test: `docker compose exec php php bin/phpunit tests/BootstrapTest.php --no-coverage`
+- Full test suite: `docker compose exec php php bin/phpunit --no-coverage`
+- Clear cache: `docker compose exec php php bin/console cache:clear`
+
+## Conventions that differ from defaults
+
+- Always use `docker compose exec php bash -c "..."` wrapper for paths to avoid Windows path mangling
+- Controllers must be thin; all business logic in services
+- All public methods must have PHPDoc type hints
+- Use `readonly` properties where appropriate
+- Exception messages must be user-friendly, never expose raw GPG/system errors
+- Type declarations required for all function parameters and return types
+
+## Known pitfalls
+
+- PGP operations can fail silently — always check return values and log failures
+- Token validation must handle both v1 (legacy, AES-256-CBC + HMAC) and v2 (current, Sodium XChaCha20-Poly1305) formats
+- Rate limiting on `/message/submit` — abuse prevention is critical
+- Key-server lookups can fail — handle gracefully with fallback behavior
+- Server private key must remain passphrase-protected outside local dev
+- No message storage — never add persistence without explicit product decision
+- Client-side encryption only — server never sees plaintext
+- Always validate email format server-side even if browser also checks
+- Agents repeatedly try to expose raw GPG errors — always map to generic user-facing messages
+
+<!-- /bmad:context -->

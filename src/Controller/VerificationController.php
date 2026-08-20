@@ -73,7 +73,7 @@ class VerificationController extends AbstractController
             }
 
             $request->getSession()->set('last_verification_result', $isValid);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->logger->error('Signature verification error', ['exception_class' => get_class($e)]);
             $this->addFlash('danger', 'Error during verification. Please check your inputs and try again.');
         }

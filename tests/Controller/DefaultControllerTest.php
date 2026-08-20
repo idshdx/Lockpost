@@ -205,12 +205,13 @@ class DefaultControllerTest extends WebTestCase
     public function testVerifyUrlIsAbsolute(): void
     {
         // The generateLinkResponse uses UrlGeneratorInterface::ABSOLUTE_URL.
-        // We test this by checking the link page renders an absolute URL.
+        // We test this by submitting the homepage form and checking the
+        // resulting link page renders an absolute URL.
         $client = static::createClient();
         $client->request('GET', '/');
         $crawler = $client->getCrawler();
         $form = $crawler->filter(self::EMAIL_FORM_SELECTOR)->form();
-        $form->getPhpSeries()['email_form[email]'] = 'test@example.com';
+        $form['email_form[email]'] = 'test@example.com';
         $client->submit($form);
 
         // The link page should contain an absolute URL in the verify link

@@ -6,7 +6,7 @@ Pending and partially completed work from the technical review and audit.
 
 | ID | Item | Notes |
 |----|------|-------|
-| 4.1 | Migrate `TokenLinkService` from AES-256-CBC + HMAC-SHA256 to AES-256-GCM | HKDF is already in place; this is the remaining AEAD upgrade |
+| 4.1 | ~~Migrate `TokenLinkService` to AEAD~~ **DONE** — migrated to v2 Sodium XChaCha20-Poly1305 (libsodium); HKDF already in place | v1 (AES-256-CBC + HMAC) tokens still validate until expiry |
 | 4.3 | Add `bin/console app:pgp:check` command | Should validate key presence, permissions, and passphrase at deploy time |
 | 4.4(a) | Add `Makefile` or `bin/dev` helper script | Wrap repeated Docker/test commands for DX |
 | 4.4(c) | Add MailHog healthcheck | Avoid startup race between PHP and MailHog |

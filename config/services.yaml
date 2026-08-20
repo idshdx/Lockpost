@@ -45,3 +45,7 @@ services:
         arguments:
             $enabled: '%env(bool:APP_TOKEN_STATEFUL)%'
             $stateFile: '%kernel.project_dir%/var/data/tokens.json'
+
+    App\EventListener\SecurityHeadersListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse }

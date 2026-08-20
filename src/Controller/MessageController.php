@@ -75,7 +75,7 @@ class MessageController extends AbstractController
             $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
             $response->headers->set('Pragma', 'no-cache');
             return $response;
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->logger->notice('Token validation failed for submission link');
             $this->addFlash('danger', 'This link is invalid or has expired. Ask for a new one. Or use the form below to generate a link');
             return $this->redirectToRoute('app_home');
@@ -92,21 +92,22 @@ class MessageController extends AbstractController
     public function submitMessage(Request $request, ValidatorInterface $validator): Response
     {
         try {
-            $validationError = $this->validateAndResolveSubmission($request, $data, $validator);
+            $dto = null;
+            $validationError = $this->validateAndResolveSubmission($request, $dto, $validator);
             if ($validationError !== null) {
                 return $validationError;
             }
 
-            $this->sendEncryptedMessageEmail($data, $data->getRecipientEmail());
+            $this->sendEncryptedMessageEmail($dto, $dto->getRecipientEmail());
 
             // In stateful mode, record the token usage after successful send.
-            $this->tokenStateService->consumeToken($data->getToken());
+            $this->tokenStateService->consumeToken($dto->getToken());
 
             return $this->json([
                 'success' => true,
                 'message' => 'Message sent successfully'
             ]);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             return $this->handleSubmissionError($e);
         }
     }
@@ -156,7 +157,7 @@ class MessageController extends AbstractController
     {
         try {
             $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        } catch (Exception) {
+        } catch (\Exception) {
             return null;
         }
 
@@ -279,7 +280,7 @@ class MessageController extends AbstractController
     {
         try {
             return $this->linkService->validateLink($token);
-        } catch (AppException) {
+        } catch (\AppException) {
             return null;
         }
     }

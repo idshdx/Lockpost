@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 /**
  * Validates that APP_SECRET is sufficiently strong in production.
  *
- * A weak or default APP_SECRET compromises token security (AES-256-CBC + HMAC-SHA256).
+ * A weak or default APP_SECRET compromises token security (v2 XChaCha20-Poly1305 AEAD, HKDF-derived key).
  * This pass fails fast at container compile time in prod if the secret is too short
  * or matches the default placeholder.
  */

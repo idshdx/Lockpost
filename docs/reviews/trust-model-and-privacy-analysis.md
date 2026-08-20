@@ -8,7 +8,7 @@
 
 ## TL;DR
 
-Lockpost is **cryptographically sound but operationally assumes a trusted server**. It protects message *content* via end-to-end PGP encryption and binds submissions to tokens via AES-256-CBC + HMAC-SHA256 with HKDF, but it provides **no protection against a malicious or compromised server operator**. Server-side logs, session data, and temp directories can leave traces of recipient emails and verification metadata.
+Lockpost is **cryptographically sound but operationally assumes a trusted server**. It protects message *content* via end-to-end PGP encryption and binds submissions to tokens via v2 Sodium XChaCha20-Poly1305 AEAD (HKDF-derived key), but it provides **no protection against a malicious or compromised server operator**. Server-side logs, session data, and temp directories can leave traces of recipient emails and verification metadata.
 
 ---
 
@@ -102,8 +102,8 @@ public function verifySignature(string $signedMessage, string $publicKey): bool
 | Asset | Protection | Mechanism |
 |-------|-----------|-----------|
 | **Message plaintext** | Strong | Encrypted client-side with OpenPGP.js using recipient's public key before HTTP transmission |
-| **Token contents** | Strong | AES-256-CBC encryption with HMAC-SHA256 authentication |
-| **Token-key separation** | Strong | HKDF with distinct info strings (`lockpost-token-enc`, `lockpost-token-auth`) |
+| **Token contents** | Strong | v2 Sodium XChaCha20-Poly1305 AEAD (HKDF-derived key); legacy v1 AES-256-CBC + HMAC still validated until expiry |
+| **Token-key separation** | Strong | HKDF with a fixed info string (`lockpost-token-v2`) |
 | **Token tampering** | Strong | `hash_equals()` constant-time comparison |
 | **Token expiry** | Strong | Embedded `exp` timestamp, rejected by `validateLink()` |
 | **Message persistence** | Strong | No database; messages only exist in memory/queue transiently |
@@ -208,7 +208,7 @@ $tmpHome = rtrim(sys_get_temp_dir(), '/') . '/gpg_' . bin2hex(random_bytes(8));
 ## Summary: The Trust Chain
 
 ```
-Sender → [HTTPS] → Lockpost Token Endpoint → [Token validated, AES-256-CBC+HMAC/HKDF]
+Sender → [HTTPS] → Lockpost Token Endpoint → [Token validated, XChaCha20-Poly1305 AEAD / HKDF]
        → [PGP key lookup via HKP] → [Sign with Server RSA-4096 key]
        → [SMTP to recipient mailbox] → [Recipient decrypts locally with PGP]
        → [Optional server signature verification]
